@@ -41,6 +41,8 @@ class Page(HTMLParser):
 
 parsed = {}
 files = {ROOT / 'style.css', ROOT / 'main.js', ROOT / 'analytics.js'}
+# Fonts are also referenced by CSS; ship their licenses with the binaries.
+files.update(p for p in (ROOT / 'assets' / 'fonts').rglob('*') if p.is_file())
 for path in PAGES:
     p = Page(path)
     p.feed(path.read_text())

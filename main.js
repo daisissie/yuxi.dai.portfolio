@@ -28,16 +28,42 @@
   window.addEventListener('hashchange', followHash);
   document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
 
+  // Filtering is progressive: every project remains visible without JavaScript.
+  const filters = document.querySelector('.work-filters');
+  const portfolio = document.querySelector('.portfolio-grid');
+  if (filters && portfolio) {
+    const cards = Array.from(portfolio.querySelectorAll('[data-category]'));
+    const counter = document.querySelector('.work-count');
+    filters.hidden = false;
+    filters.addEventListener('click', event => {
+      const button = event.target.closest('button[data-filter]');
+      if (!button) return;
+      const category = button.dataset.filter;
+      filters.querySelectorAll('button').forEach(item => {
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+      cards.forEach(card => {
+        card.hidden = category !== 'all' && card.dataset.category !== category;
+      });
+      portfolio.classList.toggle('is-filtered', category !== 'all');
+      const visible = cards.filter(card => !card.hidden).length;
+      if (counter) counter.textContent = category === 'all'
+        ? 'Four ways of looking'
+        : `${visible} ${visible === 1 ? 'project' : 'projects'} / ${button.textContent}`;
+    });
+  }
+
   const links = Array.from(document.querySelectorAll('a[data-gallery]'));
   if (!links.length || typeof HTMLDialogElement === 'undefined') return;
   const dialog = document.createElement('dialog');
   dialog.className = 'lightbox';
   dialog.setAttribute('aria-label', 'Image viewer');
-  dialog.innerHTML = `<div class="lightbox-bar"><span class="lightbox-count" aria-live="polite"></span><button type="button" data-close aria-label="Close image viewer">Close ×</button></div><img class="lightbox-image" alt=""><div class="lightbox-bottom"><p class="lightbox-caption"></p><div class="lightbox-controls"><button type="button" data-prev aria-label="Previous image">←</button><button type="button" data-next aria-label="Next image">→</button></div></div>`;
+  dialog.innerHTML = `<div class="lightbox-bar"><span class="lightbox-count" aria-live="polite"></span><button type="button" data-close aria-label="Close image viewer">Close ×</button></div><div class="lightbox-artwork"><img class="lightbox-image" alt=""><span class="image-credit" aria-hidden="true"></span></div><div class="lightbox-bottom"><p class="lightbox-caption"></p><div class="lightbox-controls"><button type="button" data-prev aria-label="Previous image">←</button><button type="button" data-next aria-label="Next image">→</button></div></div>`;
   document.body.append(dialog);
   const image = dialog.querySelector('img');
   const count = dialog.querySelector('.lightbox-count');
   const caption = dialog.querySelector('.lightbox-caption');
+  const credit = dialog.querySelector('.image-credit');
   const previous = dialog.querySelector('[data-prev]');
   const next = dialog.querySelector('[data-next]');
   let group = [];
@@ -50,6 +76,7 @@
     const thumbnail = link.querySelector('img');
     image.src = link.href;
     image.alt = thumbnail.alt;
+    credit.textContent = link.dataset.credit || '© Yuxi Dai';
     caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent || thumbnail.alt;
     count.textContent = `${current + 1} / ${group.length}`;
     previous.disabled = current === 0;
