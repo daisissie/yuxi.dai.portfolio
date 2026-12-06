@@ -1,6 +1,6 @@
 # Yuxi Dai
 
-A personal portfolio of design, computation, and close observation. Expressive Syne headlines meet Newsreader italics, architectural rules, vermilion accents, and a paper-white canvas. Real objects, drawings, and photographs connect spatial thinking with human details.
+A personal portfolio of design, computation, and close observation. Expressive Syne headlines meet Newsreader italics, strong architectural rules, vivid red accents, and a crisp white canvas with near-black type. Real objects, drawings, and photographs connect spatial thinking with human details.
 
 ## Pages
 
